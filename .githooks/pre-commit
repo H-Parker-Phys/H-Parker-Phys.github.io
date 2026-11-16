@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Refuse to commit until user.email is a GitHub noreply address.
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+exec bash "$ROOT/scripts/check-commit-emails.sh" --config

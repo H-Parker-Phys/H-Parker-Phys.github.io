@@ -1,0 +1,92 @@
+---
+// A short, silent, looping clip that stands in for an animated GIF.
+// - Without JS: native controls (the poster is playable by choice).
+// - With JS: native controls are swapped for a visible Pause/Play button
+//   (WCAG 2.2.2). It autoplays only when the visitor allows motion and the clip
+//   is on screen; under prefers-reduced-motion it starts paused on the poster.
+//   A pause chosen by the visitor sticks until they press Play.
+interface Source { src: string; type: string }
+interface Props {
+  sources: Source[];
+  poster: string;
+  width: number;
+  height: number;
+  label: string;
+  class?: string;
+}
+const { sources, poster, width, height, label, class: className } = Astro.props;
+---
+<figure class:list={['loop-video', className]} data-loop-video-root>
+  <video
+    data-loop-video
+    muted
+    loop
+    playsinline
+    controls
+    preload="none"
+    poster={poster}
+    width={width}
+    height={height}
+    aria-label={label}
+    style={`aspect-ratio: ${width} / ${height}`}
+  >
+    {sources.map((s) => <source src={s.src} type={s.type} />)}
+  </video>
+  <button type="button" class="btn video-toggle" data-video-toggle hidden>Pause</button>
+</figure>
+
+<script>
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  for (const root of document.querySelectorAll<HTMLElement>('[data-loop-video-root]')) {
+    const v = root.querySelector<HTMLVideoElement>('video[data-loop-video]');
+    const btn = root.querySelector<HTMLButtonElement>('[data-video-toggle]');
+    if (!v || !btn) continue;
+    v.controls = false;
+    btn.hidden = false;
+    let userPaused = motion.matches;
+    let visible = false;
+    const label = (): void => {
+      const playing = !userPaused;
+      btn.textContent = playing ? 'Pause' : 'Play';
+      btn.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} the video`);
+    };
+    const sync = (): void => {
+      label();
+      if (!userPaused && visible) {
+        v.preload = 'auto';
+        void v.play().catch(() => {
+          userPaused = true;
+          label();
+        });
+      } else {
+        v.pause();
+      }
+    };
+    btn.addEventListener('click', () => {
+      userPaused = !userPaused;
+      sync();
+    });
+    new IntersectionObserver((entries) => {
+      visible = entries.some((e) => e.isIntersecting);
+      sync();
+    }, { rootMargin: '200px' }).observe(v);
+    motion.addEventListener('change', () => {
+      if (motion.matches) userPaused = true;
+      sync();
+    });
+    sync();
+  }
+</script>
+
+<style>
+  .loop-video { margin: 0; }
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+    background: var(--chalk-2);
+  }
+  .video-toggle { margin-top: var(--space-3); }
+  .video-toggle[hidden] { display: none; }
+</style>

@@ -1,0 +1,27 @@
+---
+// Landing page (phase 2: static content). Toys arrive in phases 3 and 4,
+// deep-dive pages in phase 5, the working contact form in phase 6.
+import Base from '../layouts/Base.astro';
+import EraSection from '../components/EraSection.astro';
+import Hero from '../components/landing/Hero.astro';
+import HowIBuild from '../components/landing/HowIBuild.astro';
+import Work from '../components/landing/Work.astro';
+import Border from '../components/landing/Border.astro';
+import BeforeAgents from '../components/landing/BeforeAgents.astro';
+import Contact from '../components/landing/Contact.astro';
+---
+<Base
+  title="Harrison Parker · physicist and engineer"
+  description="Physics simulations, operations tools and AI-agent pipelines, plus the university physics I did by hand before AI tools."
+>
+  <EraSection era="now" id="top"><Hero /></EraSection>
+  <EraSection era="now" aria-label="How I build"><HowIBuild /></EraSection>
+  <EraSection era="now" id="work" aria-label="Selected work"><Work /></EraSection>
+  <EraSection era="border" aria-label="The border"><Border /></EraSection>
+  <EraSection era="board" id="before" aria-label="Before the agents"><BeforeAgents /></EraSection>
+  <EraSection era="board" id="contact" class="contact-section" aria-label="Contact"><Contact /></EraSection>
+</Base>
+
+<style>
+  :global(.contact-section) { padding-bottom: var(--space-12); }
+</style>

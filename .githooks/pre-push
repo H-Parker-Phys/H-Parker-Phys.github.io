@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Before any push: noreply email (config and every pushed commit), banned
+# words, image metadata. Git feeds "<local ref> <local sha> <remote ref> <remote sha>"
+# lines on stdin.
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+ZERO="0000000000000000000000000000000000000000"
+
+bash "$ROOT/scripts/check-commit-emails.sh" --config
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [[ "$local_sha" == "$ZERO" ]] && continue   # deleting a ref
+  if [[ "$remote_sha" == "$ZERO" ]]; then
+    # New branch on the remote: check its whole history (strictest).
+    bash "$ROOT/scripts/check-commit-emails.sh" "$local_sha"
+  else
+    bash "$ROOT/scripts/check-commit-emails.sh" "$remote_sha..$local_sha"
+  fi
+done
+
+bash "$ROOT/scripts/check-banned-words.sh"
+node "$ROOT/scripts/check-image-metadata.mjs"
+if command -v gitleaks >/dev/null 2>&1; then
+  (cd "$ROOT" && gitleaks dir . --config .gitleaks.toml --redact --no-banner)
+else
+  echo "pre-push: gitleaks not installed; secrets scan skipped (CI still runs it)" >&2
+fi

@@ -1,0 +1,57 @@
+# Deploy to GitHub Pages with the official Astro action. Runs only after CI
+# has passed for a push to main (or by hand). The github-pages environment
+# can be given required reviewers in the repo settings to act as a preview
+# gate before anything goes live.
+name: Deploy to GitHub Pages
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      # Formspree form ID: public by design (it ships in the page's form action).
+      PUBLIC_FORMSPREE_ID: mqpqpzra
+      # Optional cookie-less GoatCounter code: a repository VARIABLE, unset by
+      # default (no analytics). Settings → Secrets and variables → Actions → Variables.
+      PUBLIC_GOATCOUNTER_CODE: ${{ vars.PUBLIC_GOATCOUNTER_CODE }}
+    steps:
+      - name: Site URL from the repo owner (lower-cased; github.io hosts are lower case)
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: echo "SITE_URL=https://$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]').github.io" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: withastro/action@a8b97df764791eb61fbf3338ef713b0e61ae05c5 # v6.1.4
+        with:
+          node-version: '24'
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

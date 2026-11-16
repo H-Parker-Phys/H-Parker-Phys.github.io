@@ -1,0 +1,32 @@
+---
+// Electrons on a disc (src/sims/disc.ts): annealing toy.
+const N0 = 20;
+---
+<div class="toy" data-disc>
+  <canvas class="disc-canvas" role="img" aria-label="Charges confined to a disc, settling as a random-walk Monte Carlo lowers their energy."></canvas>
+  <noscript><p class="toy-noscript">Turn on JavaScript to run the live charges.</p></noscript>
+  <div class="toy-controls">
+    <label for="disc-n" class="toy-label">
+      <span>charges N = <span data-disc-n>{N0}</span></span>
+      <span class="toy-readout">E = <span data-disc-e>—</span></span>
+    </label>
+    <input id="disc-n" type="range" min="2" max="60" step="1" value={N0} />
+    <div class="toy-row">
+      <span class="phase-note" aria-live="polite"><span data-disc-phase>cooling</span></span>
+      <span class="toy-buttons">
+        <button type="button" class="btn-chalk" data-sim-toggle>Pause</button>
+        <button type="button" class="btn-chalk" data-disc-shake>Shake them up</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { mountDisc } from '../../sims/disc';
+  document.querySelectorAll<HTMLElement>('[data-disc]').forEach(mountDisc);
+</script>
+
+<style>
+  .disc-canvas { display: block; width: 100%; aspect-ratio: 1 / 1; }
+  .phase-note { font-family: var(--font-hand); font-size: var(--text-hand-sm); color: var(--chalk-muted); }
+</style>

@@ -1,0 +1,67 @@
+---
+// Sticky pill naming the current era's method. src/scripts/era.ts updates the
+// label and data-pill-era as sections cross the 45 % line of the viewport.
+import { ERA_LABELS, type Era } from './eras';
+
+interface Props {
+  initial?: Era;
+}
+const { initial = 'now' } = Astro.props;
+---
+<div class="era-pill-rail">
+  <div class="era-pill-row">
+    <p class="era-pill" data-era-pill data-pill-era={initial} aria-live="polite">
+      <span class="visually-hidden">Current section: </span><span data-era-pill-label>{ERA_LABELS[initial]}</span>
+    </p>
+  </div>
+</div>
+
+<style>
+  .era-pill-rail {
+    position: sticky;
+    top: var(--pill-top);
+    height: 0;
+    z-index: var(--z-pill);
+  }
+  .era-pill-row {
+    display: flex;
+    justify-content: flex-end;
+    padding-inline: var(--gutter);
+  }
+  .era-pill {
+    /* Accent shifts from cyan to chalk yellow as --era runs 0 → 1. */
+    --pill-accent: color-mix(in srgb, var(--now-accent), var(--chalk-yellow) calc(var(--era) * 100%));
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-eyebrow);
+    letter-spacing: var(--tracking-pill);
+    text-transform: uppercase;
+    padding: var(--pill-pad);
+    border-radius: var(--radius-pill);
+    background: var(--now-pill-bg);
+    border: 1px solid color-mix(in srgb, var(--pill-accent) 35%, transparent);
+    color: color-mix(in srgb, var(--now-chip-text), var(--chalk) calc(var(--era) * 100%));
+    backdrop-filter: blur(var(--pill-blur));
+    -webkit-backdrop-filter: blur(var(--pill-blur));
+  }
+  /* Narrow screens: a pill pinned top-right would sit on top of headings, so
+     pin it to the bottom-right corner instead. */
+  @media (max-width: 767px) {
+    .era-pill-rail {
+      position: fixed;
+      top: auto;
+      bottom: var(--space-3);
+      left: 0;
+      right: 0;
+      height: auto;
+      pointer-events: none;
+    }
+    .era-pill-row { padding-inline: var(--space-3); }
+    .era-pill { font-size: 11px; padding: 6px var(--space-3); }
+  }
+  /* Reduced motion: --era is not driven by scroll, so style by era step. */
+  @media (prefers-reduced-motion: reduce) {
+    .era-pill[data-pill-era='border'] { --era: 0.5; }
+    .era-pill[data-pill-era='board'] { --era: 1; }
+  }
+</style>

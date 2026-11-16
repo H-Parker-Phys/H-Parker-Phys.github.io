@@ -1,0 +1,25 @@
+---
+// SVG filters used site-wide. Rendered once, in Base.astro.
+// chalk-rough: feTurbulence + feDisplacementMap roughness for board headings
+// and annotations (apply with class="chalk").
+// dust: chalk-dust noise, used by .board-dust layers.
+---
+<svg class="chalk-filters" aria-hidden="true" focusable="false" width="0" height="0">
+  <filter id="chalk-rough">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n" />
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" />
+  </filter>
+  <filter id="dust">
+    <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" />
+    <feColorMatrix values="0 0 0 0 0.93  0 0 0 0 0.92  0 0 0 0 0.89  0 0 0 0.55 -0.12" />
+  </filter>
+</svg>
+
+<style>
+  .chalk-filters {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+</style>

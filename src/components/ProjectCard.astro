@@ -1,0 +1,84 @@
+---
+// A project on the landing page: text column + visual column, in either the
+// "now" or the "board" era style. Cards are self-contained: there are no
+// deep-dive pages. Slots: default = body copy, "visual" = the illustration /
+// toy / placeholder, "after" = extra content under the text.
+interface Props {
+  eyebrow: string;
+  title: string;
+  chips?: string[];
+  era?: 'now' | 'board';
+  reverse?: boolean;
+  id?: string;
+}
+const { eyebrow, title, chips = [], era = 'now', reverse = false, id } = Astro.props;
+const hasVisual = Astro.slots.has('visual');
+---
+<article class:list={['project', `project-${era}`, { reverse, 'no-visual': !hasVisual }]} id={id}>
+  <div class="project-text">
+    <p class="project-eyebrow">{eyebrow}</p>
+    <h3 class="project-title">{title}</h3>
+    <div class="project-body"><slot /></div>
+    {chips.length > 0 && (
+      <ul class="chips project-chips" aria-label="Built with">
+        {chips.map((c) => <li>{c}</li>)}
+      </ul>
+    )}
+    <slot name="after" />
+  </div>
+  {hasVisual && <div class="project-visual"><slot name="visual" /></div>}
+</article>
+
+<style>
+  .project {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--card-gap);
+    align-items: center;
+  }
+  .project.reverse { flex-wrap: wrap-reverse; flex-direction: row-reverse; }
+  .project-text { flex: 1 1 var(--col-text); min-width: 0; }
+  .project-visual { flex: 1 1 var(--col-visual); min-width: 0; }
+  .project-board { align-items: flex-start; }
+  .project-board .project-visual { flex-basis: var(--col-board-toy); max-width: var(--toy-max); }
+
+  .project-body { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-4); }
+  .project-chips { margin-bottom: var(--space-4); }
+
+  /* now */
+  .project-now .project-eyebrow {
+    margin-bottom: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .project-now .project-title {
+    margin-bottom: 14px;
+    font-family: var(--font-display);
+    font-weight: var(--weight-regular);
+    font-size: var(--text-h3);
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-tight);
+  }
+  .project-now .project-body { color: var(--now-text-2); }
+
+  /* board */
+  .project-board .project-eyebrow {
+    margin-bottom: 6px;
+    font-family: var(--font-hand);
+    font-size: var(--text-hand);
+    color: var(--chalk-yellow);
+  }
+  .project-board .project-title {
+    margin-bottom: 14px;
+    font-family: var(--font-board);
+    font-weight: var(--weight-board);
+    font-size: var(--text-board-h3);
+    line-height: 1.05;
+    filter: var(--chalk-filter);
+  }
+  .project-board .project-body { color: var(--chalk-2); }
+</style>

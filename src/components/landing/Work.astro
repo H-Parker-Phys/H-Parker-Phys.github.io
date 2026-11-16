@@ -1,0 +1,170 @@
+---
+import ProjectCard from '../ProjectCard.astro';
+import OpsDashboardMock from '../work/OpsDashboardMock.astro';
+import HomeLabDiagram from '../work/HomeLabDiagram.astro';
+import LoopVideo from '../LoopVideo.astro';
+
+const bridgeFlow = String.raw`Claude Code ──Anthropic Messages──▶ bridge :9934 ──OpenAI Chat Completions──▶ mlx_lm.server :8080
+             ◀──Anthropic SSE events───            ◀──OpenAI SSE chunks───────    (Qwen3-Coder / gpt-oss)`;
+---
+<div class="wrap work">
+  <h2 class="work-title">Selected work</h2>
+
+  <ProjectCard
+    eyebrow="Operations · 2025–26"
+    title="Leisure venue ops dashboard"
+    chips={['Python / Flask', 'Vanilla JS', 'SQLite', 'Docker Compose', 'Raspberry Pi', 'Booking-platform API']}
+  >
+    <p>Staff were radioing reception for booking numbers and walking out to check the tanks by hand. I proposed a live operations dashboard and built it: bookings, temperatures, solar and battery, and live lightning alerts on one screen, on the reception tablet and a wall TV.</p>
+    <p>A seven-service Docker Compose stack on a Raspberry Pi: Flask services behind nginx, Watchtower for automatic updates, and a framework-free vanilla-JS front end. One service polls the booking-platform API every few minutes, three wireless temperature sensors, a weather station with a forecast fallback and the solar inverter, and caches it all in SQLite.</p>
+    <p>Used daily by around ten staff. It removed the manual tank checks and the constant radio queries.</p>
+    <OpsDashboardMock slot="visual" />
+  </ProjectCard>
+
+  <ProjectCard
+    eyebrow="Prototype · July 2026"
+    title="Lineup"
+    chips={['TypeScript', 'Three.js WebGPU', 'Open-Meteo', 'Vitest']}
+    reverse
+  >
+    <p>Type a coastal town and see its surf live in 3D. The coastline comes from real elevation data; swell, wind, tide and cloud come from today's forecast; the sun and moon sit where they really are. A slider scrubs 48 hours either way through the forecast.</p>
+    <p>A directional wave spectrum is sampled into Gerstner wave trains on the GPU, with linear shoaling, refraction and a depth-limited breaker band near the shore. The surf-zone depth is a synthetic beach profile, and the app says so.</p>
+    <p class="muted">Private prototype, built in a week.</p>
+    <LoopVideo
+      slot="visual"
+      class="lineup-media"
+      sources={[
+        { src: '/images/lineup.webm', type: 'video/webm' },
+        { src: '/images/lineup.mp4', type: 'video/mp4' },
+      ]}
+      poster="/images/lineup-poster.webp"
+      width={800}
+      height={450}
+      label="Lineup running live: a slow camera glides along the coast just outside the surf, looking out to sea at a low sun; storm-sized swell lines roll towards the camera under a warm sky."
+    />
+  </ProjectCard>
+
+  <ProjectCard
+    eyebrow="Infrastructure · 2026–"
+    title="Home lab"
+    chips={['Proxmox', 'TrueNAS', 'Docker', 'UniFi', 'Checkmk', 'Hermes Agent', 'Claude API']}
+  >
+    <p>A three-node Proxmox cluster, TrueNAS for backups and Docker apps, and a UniFi network with the smart-home devices on their own segment. Monitoring is Checkmk, configured as code.</p>
+    <p>A self-hosted Hermes agent running on the Claude API acts as the house IT department. It watches the monitoring, triages alerts, runs scheduled maintenance, and asks before anything risky. Network changes stay with a person: the agent writes the steps.</p>
+    <p class="muted"><strong>Next:</strong> a model router that sends simple home commands to a local GPU model and complex ones to Claude.</p>
+    <HomeLabDiagram slot="visual" />
+  </ProjectCard>
+
+  <section class="side" aria-labelledby="side-title">
+    <h3 id="side-title" class="side-title">Side projects</h3>
+    <div class="side-grid">
+      <article class="side-card side-wide">
+        <p class="side-eyebrow">Python · standard library only · ~1,100 lines · 2026</p>
+        <h4 class="side-name">Claude Code ↔ local-model bridge</h4>
+        <p>One Python file with zero dependencies that lets Claude Code drive local models on Apple Silicon. It translates Anthropic Messages to OpenAI Chat Completions and back, and rebuilds Anthropic's streaming event sequence from OpenAI chunks, so the client always sees a well-formed stream.</p>
+        <p>The fiddly part is gpt-oss: its reasoning and its answer arrive interleaved in harmony channels, and its tool calls hide in the commentary channel. The bridge streams only the final channel and turns those tool calls back into proper tool-use blocks.</p>
+        <pre class="side-flow" role="region" tabindex="0" aria-label="Flow: Claude Code sends Anthropic Messages to the bridge, which sends OpenAI Chat Completions to mlx_lm.server; streamed replies are translated back."><code>{bridgeFlow}</code></pre>
+      </article>
+
+      <article class="side-card side-wide side-orrery">
+        <div class="orrery-text">
+          <p class="side-eyebrow">3D printing · Python · 2026</p>
+          <h4 class="side-name">Hand-cranked orrery</h4>
+          <p>A fully 3D-printed geared orrery: eight planets and the Moon, with gear trains solved so every orbital period is within 0.14 % of the true ratio. The CAD is generated in code, with collision tests and an auto-generated build manual.</p>
+          <p>It was a deliberate stress test of Claude's CAD abilities, and it passed with flying colours.</p>
+        </div>
+        <LoopVideo
+          class="orrery-media"
+          sources={[
+            { src: '/images/orrery.webm', type: 'video/webm' },
+            { src: '/images/orrery.mp4', type: 'video/mp4' },
+          ]}
+          poster="/images/orrery-poster.webp"
+          width={640}
+          height={640}
+          label="Animated render of the orrery: the crank turns and the planets orbit at their geared rates."
+        />
+      </article>
+
+      <article class="side-card">
+        <p class="side-eyebrow">Python · Apple Silicon · 2026</p>
+        <h4 class="side-name">Local text-to-speech server</h4>
+        <p>Runs the Kokoro-82M speech model locally behind an OpenAI-compatible endpoint, so read-aloud tools work offline.</p>
+      </article>
+
+      <article class="side-card">
+        <p class="side-eyebrow">Python · PyQt6 · Linux · 2026 · <span class="abandoned">Abandoned</span></p>
+        <h4 class="side-name">Glass launcher</h4>
+        <p>A frosted-glass, Spotlight-style launcher for MX Linux: apps, settings, files and web search on one hotkey. Built test-first with agents. I shelved it when I moved to Omarchy, which has a launcher built in.</p>
+      </article>
+    </div>
+  </section>
+</div>
+
+<style>
+  .work { padding-block: var(--space-8); display: flex; flex-direction: column; gap: var(--work-gap); }
+  .work-title {
+    margin-bottom: calc(var(--space-8) - var(--work-gap));
+    font-family: var(--font-display);
+    font-weight: var(--weight-regular);
+    font-size: var(--text-h2);
+    letter-spacing: 0.03em;
+    line-height: var(--leading-tight);
+  }
+  .muted { color: var(--now-muted); }
+
+  .side-title {
+    margin-bottom: var(--space-5);
+    font-family: var(--font-display);
+    font-weight: var(--weight-regular);
+    font-size: var(--text-h3);
+    letter-spacing: var(--tracking-display);
+  }
+  .side-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: var(--space-5);
+  }
+  .side-wide { grid-column: 1 / -1; }
+  .side-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: 22px;
+    border-radius: var(--radius-lg);
+    background: var(--now-surface);
+    border: 1px solid var(--now-border);
+    color: var(--now-text-2);
+    font-size: var(--text-sm);
+  }
+  .side-orrery {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-6);
+  }
+  .orrery-text { flex: 1 1 var(--col-text); min-width: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+  .side-orrery :global(.orrery-media) { flex: 0 1 320px; min-width: 0; }
+  .side-eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--now-accent);
+  }
+  .abandoned { color: var(--now-warn); }
+  .side-name { font-size: var(--text-h4); font-weight: var(--weight-semibold); color: var(--now-text); line-height: 1.25; }
+  .side-flow {
+    margin: 0;
+    padding: 14px;
+    border-radius: var(--radius-md);
+    background: var(--now-bg);
+    color: var(--now-chip-text);
+    font-family: var(--font-mono);
+    font-size: var(--text-eyebrow);
+    line-height: 1.5;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+</style>

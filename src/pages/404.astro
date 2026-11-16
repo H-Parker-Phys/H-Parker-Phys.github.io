@@ -1,0 +1,45 @@
+---
+// 404 page in the blackboard style. GitHub Pages serves dist/404.html for
+// unknown paths. Nav links in the header are root-relative (/#work …), so
+// they work from here too.
+import Base from '../layouts/Base.astro';
+import EraSection from '../components/EraSection.astro';
+---
+<Base
+  title="Lost at sea · Harrison Parker"
+  description="This page doesn't exist. Head back to the portfolio."
+  initialEra="board"
+  showPill={false}
+  canonical={false}
+>
+  <EraSection era="board" class="lost">
+    <div class="wrap lost-inner">
+      <p class="lost-code chalk" aria-hidden="true">404</p>
+      <h1 class="lost-title chalk">Lost at sea</h1>
+      <p class="lost-note">This page drifted off the chart. It may have moved, or it never existed.</p>
+      <svg class="lost-swell" viewBox="0 0 480 60" aria-hidden="true" focusable="false">
+        <path class="chalk" d="M4 38 C 44 10, 84 10, 124 34 S 204 58, 244 34 S 324 10, 364 34 S 444 58, 476 30" />
+        <path class="chalk faint" d="M4 50 C 44 30, 84 30, 124 46 S 204 62, 244 46 S 324 30, 364 46 S 444 62, 476 42" />
+      </svg>
+      <p><a class="btn-chalk-primary home-link" href="/">Back to shore</a></p>
+    </div>
+  </EraSection>
+</Base>
+
+<style>
+  :global(.lost) { min-height: 70vh; }
+  .lost-inner { padding-block: var(--space-11) var(--space-12); display: flex; flex-direction: column; gap: var(--space-4); align-items: flex-start; }
+  .lost-code { font-family: var(--font-hand); font-weight: var(--weight-hand-bold); font-size: var(--text-hand-lg); color: var(--chalk-pink); }
+  .lost-title {
+    font-family: var(--font-board);
+    font-weight: var(--weight-board);
+    font-size: var(--text-board-h2);
+    line-height: var(--leading-tight);
+    color: var(--chalk);
+  }
+  .lost-note { max-width: 36rem; font-family: var(--font-hand); font-size: var(--text-hand); color: var(--chalk-yellow); }
+  .lost-swell { width: min(480px, 100%); height: auto; }
+  .lost-swell path { fill: none; stroke: var(--chalk); stroke-width: 2.4; stroke-linecap: round; }
+  .lost-swell .faint { stroke: var(--chalk-muted); stroke-width: 1.4; opacity: 0.6; }
+  .home-link { text-decoration: none; }
+</style>

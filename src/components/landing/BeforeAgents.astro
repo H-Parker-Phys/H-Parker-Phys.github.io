@@ -1,0 +1,79 @@
+---
+import ProjectCard from '../ProjectCard.astro';
+import IsingToy from '../toys/IsingToy.astro';
+import DiscToy from '../toys/DiscToy.astro';
+import QuantumIsingToy from '../toys/QuantumIsingToy.astro';
+import OriginalLagGrid from '../toys/OriginalLagGrid.astro';
+---
+<div class="wrap before">
+  <h2 class="chalk before-title">Before the agents</h2>
+  <p class="chalk before-sub">university projects, by hand: AI tools weren't allowed on assessed work · 2021–2025</p>
+
+  <div class="before-cards">
+    <div class="card-wrap">
+      <div class="coffee-ring ring-ising" aria-hidden="true"></div>
+      <ProjectCard eyebrow="MPhys project · 74% · 2024–25" title="The Ising model phase transition" era="board">
+        <p>Metropolis Monte Carlo on the 2D classical Ising lattice. Finite-size scaling over eleven lattice sizes put the critical temperature at T<sub>c</sub> = 2.17 ± 0.08, against Onsager's exact 2.269.</p>
+        <p>The classical lattice was the warm-up for the main event: the quantum chain, in part two below.</p>
+        <p class="formula chalk">H = −J Σ<sub>⟨ij⟩</sub> s<sub>i</sub> s<sub>j</sub></p>
+        <p class="caption">Drag the temperature slider through T<sub>c</sub> and watch order dissolve into noise.</p>
+        <IsingToy slot="visual" />
+      </ProjectCard>
+
+      <div class="part-two">
+        <ProjectCard eyebrow="MPhys project · part two" title="The quantum half" era="board">
+          <p>The key part of the project: the 1D quantum Ising chain in a transverse field. The Trotter, or imaginary-time, mapping turns it into an anisotropic 2D classical lattice. Each site becomes a world-line running through imaginary time, and a cluster algorithm updates whole groups of segments at once.</p>
+          <p>My own code had a bug, so its results came out looking like the 1D classical model instead of reaching the quantum critical point at h<sub>c</sub> = J; the report documents it. This toy runs the algorithm as designed, and the order melts near h = J.</p>
+          <p class="formula chalk">H = −J Σ σ<sup>z</sup><sub>i</sub>σ<sup>z</sup><sub>i+1</sub> − h Σ σ<sup>x</sup><sub>i</sub></p>
+          <p class="caption">Step through one Monte Carlo cycle: cuts from the field, bonds where neighbouring spins agree, clusters, flips. Or press Play.</p>
+          <QuantumIsingToy slot="visual" />
+        </ProjectCard>
+      </div>
+    </div>
+
+    <ProjectCard eyebrow="Year 3 project · 2023–24" title="Electrons on a disc" era="board" reverse>
+      <p>N equal charges confined to a disc take small random steps. Metropolis acceptance with geometric annealing lets the system escape poor arrangements while it is hot, then settle as it cools. Written in Python.</p>
+      <p class="formula chalk">E = Σ<sub>i&lt;j</sub> 1 / |r<sub>i</sub> − r<sub>j</sub>|</p>
+      <p class="caption">Slide N up slowly and watch where the charges settle.</p>
+      <DiscToy slot="visual" />
+    </ProjectCard>
+
+    <div class="crypto-group">
+    <ProjectCard eyebrow="Year 3 project · 2023–24" title="Lag between cryptocurrencies" era="board">
+      <p>Do price moves in one coin lead another? Nine coins, 1-minute prices from the Gemini exchange (2023 data), and FFT phase correlation cross-checked against plain cross-correlation, run over one-day windows.</p>
+      <p>The answer, for the day analysed: the majors move together. At 1-minute resolution any lead or lag is under a minute, below what the data can resolve.</p>
+    </ProjectCard>
+    <OriginalLagGrid />
+    </div>
+  </div>
+</div>
+
+<style>
+  .before { padding-block: var(--space-8) var(--space-12); }
+  .before-title {
+    font-family: var(--font-board);
+    font-weight: var(--weight-board);
+    font-size: var(--text-board-h2);
+    line-height: var(--leading-tight);
+    color: var(--chalk);
+  }
+  .before-sub {
+    margin: 6px 0 var(--space-10);
+    font-family: var(--font-hand);
+    font-weight: var(--weight-hand);
+    font-size: var(--text-hand-subline);
+    line-height: 1.25;
+    color: var(--chalk-yellow);
+  }
+  .before-cards { display: flex; flex-direction: column; gap: var(--board-card-gap); }
+  .card-wrap { position: relative; }
+  .part-two {
+    margin-top: var(--space-10);
+    padding-top: var(--space-8);
+    border-top: 2px dashed var(--chalk-rule);
+  }
+  .ring-ising { right: -30px; top: -50px; }
+  .formula { font-family: var(--font-hand); font-weight: var(--weight-hand); font-size: var(--text-hand-lg); color: var(--chalk); }
+  .caption { font-size: var(--text-sm); color: var(--chalk-muted); }
+  @media (max-width: 600px) { .ring-ising { right: -10px; top: -40px; width: 110px; height: 110px; } }
+</style>

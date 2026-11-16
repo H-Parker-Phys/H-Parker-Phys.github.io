@@ -1,0 +1,37 @@
+{
+  "name": "portfolio-site",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "fonts": "node scripts/copy-fonts.mjs",
+    "check:banned": "bash scripts/check-banned-words.sh",
+    "check:images": "node scripts/check-image-metadata.mjs",
+    "check:emails": "bash scripts/check-commit-emails.sh",
+    "check:all": "npm run check && npm run build && npm run check:banned && npm run check:images && npm run check:emails && npm run check:secrets",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "check:secrets": "gitleaks dir . --config .gitleaks.toml --redact --no-banner"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/sitemap": "^3.7.5",
+    "astro": "^7.4.12"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource/bebas-neue": "^5.3.0",
+    "@fontsource/cabin-sketch": "^5.3.0",
+    "@fontsource/caveat": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@types/node": "^24.19.2",
+    "typescript": "^6.0.3"
+  }
+}

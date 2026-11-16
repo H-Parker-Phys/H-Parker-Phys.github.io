@@ -1,0 +1,30 @@
+# build output
+dist/
+.astro/
+node_modules/
+
+# env and local-only files
+.env
+.env.*
+!.env.example
+
+# The banned-words list must never be committed. It lives outside the repo
+# (../research/banned-words.txt) and in the BANNED_WORDS Actions secret.
+banned-words*.txt
+scripts/banned-words.txt
+
+# local test fixtures made by the check scripts
+.tmp/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Review screenshots from each phase (kept locally, never committed)
+/phase[0-9]*-*.png
+/phase[0-9]*-*.jpg
+
+# Build-session notes live in ../research/build-notes/ and must never be committed
+/*-NOTES.md
+/COPY-REVIEW.md

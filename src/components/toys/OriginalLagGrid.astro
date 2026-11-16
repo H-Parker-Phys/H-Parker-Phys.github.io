@@ -1,0 +1,80 @@
+---
+// 2 × 2 grid of Harrison's ORIGINAL matplotlib CORR plots, from one run of his
+// 2024 script (only the placeholder paths changed) on the 2023 Gemini data.
+// Each image: native 1000 × 800, lossless WebP, metadata stripped, not
+// recoloured. Tap/click opens the full-size file.
+const plots = [
+  {
+    file: 'crypto-corr-eth-btc.webp',
+    label: 'ETH–BTC · 0 min',
+    alt: 'Original plot for ETH and BTC: the cross-correlation peaks at 1.0 at zero lag; the phase correlation is a noisy floor with one sharp spike of about 0.27 at zero lag, above the dashed 0.1 threshold. Legend: maximum correlation time 0.0 hours.',
+  },
+  {
+    file: 'crypto-corr-eth-uni.webp',
+    label: 'ETH–UNI · 0 min',
+    alt: 'Original plot for ETH and UNI: cross-correlation peaks at zero lag; phase correlation spike of about 0.29 at zero lag, well above the 0.1 threshold. Legend: maximum correlation time 0.0 hours.',
+  },
+  {
+    file: 'crypto-corr-lin-uni.webp',
+    label: 'LINK–UNI · 0 min',
+    alt: 'Original plot for LINK and UNI: a symmetric cross-correlation peak at zero lag; phase correlation spike of about 0.29 at zero lag, above the 0.1 threshold. Legend: maximum correlation time 0.0 hours.',
+  },
+  {
+    file: 'crypto-corr-dog-btc.webp',
+    label: 'DOGE–BTC · 70 min (weak)',
+    alt: 'Original plot for DOGE and BTC: cross-correlation peaks at zero lag, but the phase correlation has its tallest spike, only about 0.14, at 1.17 hours, barely above the 0.1 threshold; the zero-lag spike sits just below it. Legend: maximum correlation time 1.1667 hours.',
+  },
+];
+---
+<figure class="lag-grid">
+  <ul class="tiles" role="list">
+    {plots.map((p) => (
+      <li class="tile">
+        <a class="tile-link" href={`/images/${p.file}`} title={`Open the full-size ${p.label} plot`}>
+          <span class="tile-frame">
+            <img src={`/images/${p.file}`} width="1000" height="800" loading="lazy" decoding="async" alt={p.alt} />
+          </span>
+          <span class="tile-label">{p.label}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <figcaption class="grid-caption">
+    Original matplotlib output from my 2024 code, re-run in 2026 on the 2023 Gemini data. The window is one day (1 Jan 2023) of 1-minute prices. Most pairs peak at zero lag. DOGE–BTC shows a 70-minute lag, but its peak (about 0.14) only just clears the 0.1 threshold, and on another day (31 Dec 2023) the same pair is back at zero lag. Tap a plot for full size.
+  </figcaption>
+</figure>
+
+<style>
+  .lag-grid { margin: var(--space-8) 0 0; }
+  .tiles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+  @media (max-width: 640px) {
+    .tiles { grid-template-columns: 1fr; }
+  }
+  .tile-link { display: block; text-decoration: none; color: var(--chalk); }
+  .tile-frame {
+    display: block;
+    padding: var(--space-2);
+    border-radius: var(--radius-board);
+    background: var(--figure-paper);
+    border: 2px solid var(--chalk-line-soft);
+    box-shadow: var(--figure-shadow);
+  }
+  img { display: block; width: 100%; height: auto; }
+  .tile-label {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    font-family: var(--font-hand);
+    font-size: var(--text-hand);
+    color: var(--chalk-yellow);
+  }
+  .tile-link:hover .tile-label { color: var(--chalk); }
+  .grid-caption { max-width: var(--content-narrow); font-size: var(--text-xs); color: var(--chalk-muted); }
+</style>

@@ -1,0 +1,136 @@
+---
+// Hero with the live wave tank (src/sims/wave/). Without JS, or while the
+// tank warms up, a still frame from the same simulation shows instead.
+---
+<div class="wrap hero">
+  <p class="hero-eyebrow">Physicist · Engineer · Bristol-based</p>
+  <h1 class="hero-name">Harrison Parker</h1>
+  <p class="hero-lead">I build physics simulations, operations tools and the AI-agent pipelines that help me ship them. Scroll down to see how I worked before AI: chalk, Monte Carlo and a lot of coffee.</p>
+  <p class="hero-open">Open to data science, and modelling and simulation engineer roles. I love working with AI to get things built.</p>
+
+  <figure class="hero-tank" data-wave>
+    <div class="tank-frame">
+      <img
+        class="tank-poster"
+        src="/images/hero-tank-poster.webp"
+        width="1200"
+        height="600"
+        alt="Wave tank seen from above: swell rolls in from the left, peaks over a sandbar and breaks on a sandy beach beside a rocky point."
+        decoding="async"
+        fetchpriority="high"
+      />
+      <canvas
+        class="tank-canvas"
+        hidden
+        tabindex="0"
+        role="application"
+        aria-roledescription="interactive wave tank"
+        aria-label="Interactive wave tank seen from above: swell rolls in from the left, peaks over a sandbar and breaks on a sandy beach beside a rocky point. Arrow keys move the aim, Enter or Space pokes the water."
+        aria-describedby="tank-caption"
+      ></canvas>
+      <span class="tank-aim" data-wave-aim aria-hidden="true"></span>
+    </div>
+    <figcaption class="hero-caption">
+      <span id="tank-caption">Click or drag to poke the water. Swell shoals over the sandbar and breaks.</span>
+      <span class="tank-buttons">
+        <button type="button" class="btn" data-sim-toggle hidden>Pause</button>
+        <button type="button" class="btn" data-wave-set hidden>Send a bigger set</button>
+      </span>
+      <span class="visually-hidden" aria-live="polite" data-wave-status></span>
+    </figcaption>
+  </figure>
+</div>
+
+<script>
+  import { mountWave } from '../../sims/wave/wave';
+  // Start the tank after the page has loaded and the browser is idle, so the
+  // poster (the LCP image) paints before WebGL setup and shader compilation
+  // take the main thread. Visually identical: the poster is already showing.
+  const start = (): void => document.querySelectorAll<HTMLElement>('[data-wave]').forEach(mountWave);
+  const whenIdle = (): void => {
+    if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 1500 });
+    else setTimeout(start, 200);
+  };
+  if (document.readyState === 'complete') whenIdle();
+  else window.addEventListener('load', whenIdle, { once: true });
+</script>
+
+<style>
+  .hero { padding-block: var(--space-9) var(--space-8); }
+  .hero-eyebrow {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-eyebrow-lg);
+    letter-spacing: var(--tracking-eyebrow-lg);
+    text-transform: uppercase;
+    color: var(--now-accent);
+  }
+  .hero-name {
+    font-family: var(--font-display);
+    font-weight: var(--weight-regular);
+    font-size: var(--text-h1);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+  }
+  .hero-lead { margin-top: var(--space-5); max-width: 640px; font-size: var(--text-lead); color: var(--now-text-2); }
+  .hero-open { margin-top: var(--space-3); max-width: 640px; font-size: var(--text-sm); color: var(--now-accent); }
+  .hero-tank { margin-top: var(--space-8); }
+  .tank-frame {
+    position: relative;
+    aspect-ratio: 2 / 1;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--now-border);
+    background: var(--now-surface);
+  }
+  .tank-poster,
+  .tank-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .tank-poster { object-fit: cover; }
+  .tank-canvas {
+    cursor: crosshair;
+    touch-action: pan-y;   /* vertical swipes still scroll the page on phones */
+    opacity: 0;
+  }
+  .tank-canvas[hidden] { display: none; }
+  [data-live] .tank-canvas { opacity: 1; transition: opacity 0.6s ease; }
+  [data-live] .tank-poster { visibility: hidden; transition: visibility 0s 0.6s; }
+  [data-backend='cpu'] .tank-canvas { image-rendering: auto; }
+  .tank-canvas:focus-visible {
+    outline: var(--focus-width) solid var(--now-accent);
+    outline-offset: calc(-1 * var(--focus-width) - 2px);
+  }
+  .tank-aim {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+    border: 2px solid var(--now-text);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(11, 16, 32, 0.6);
+    pointer-events: none;
+    opacity: 0;
+  }
+  .tank-canvas:focus-visible + .tank-aim { opacity: 1; }
+  .hero-caption {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--text-xs);
+    color: var(--now-muted);
+  }
+  .tank-buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .btn[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    [data-live] .tank-canvas,
+    [data-live] .tank-poster { transition: none; }
+  }
+</style>

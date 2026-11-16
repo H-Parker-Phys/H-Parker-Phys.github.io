@@ -1,0 +1,140 @@
+---
+// Base layout: head, self-hosted fonts, header (HP monogram + nav), sticky
+// era pill, SVG chalk filters and the --era scroll hook.
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import ChalkFilters from '../components/ChalkFilters.astro';
+import EraPill from '../components/EraPill.astro';
+import type { Era } from '../components/eras';
+
+interface Props {
+  title: string;
+  description: string;
+  initialEra?: Era;
+  /** Show the sticky era pill (off on single-era pages like the 404). */
+  showPill?: boolean;
+  /** Emit a canonical link (off for the 404 page). */
+  canonical?: boolean;
+}
+const { title, description, initialEra = 'now', showPill = true, canonical: wantCanonical = true } = Astro.props;
+const site = Astro.site ?? new URL('https://h-parker-phys.github.io');
+const canonical = wantCanonical ? new URL(Astro.url.pathname, site).href : undefined;
+const ogImage = new URL('/og-image.png', site).href;
+const ogAlt = 'Harrison Parker: physicist, engineer, Bristol-based. Physics simulations, operations tools and AI-agent pipelines, and the physics done by hand before the agents.';
+// Optional, cookie-less analytics: only when PUBLIC_GOATCOUNTER_CODE is set at build (off by default).
+// JSON-LD Person on the home page only: name, job title and URL. No email,
+// no sameAs links, no location.
+const personLd = Astro.url.pathname === '/'
+  ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: 'Harrison Parker', jobTitle: 'Physicist and engineer', url: site.href })
+  : '';
+const gcRaw = import.meta.env.PUBLIC_GOATCOUNTER_CODE ?? '';
+const goatcounter = /^[a-z0-9-]{1,63}$/.test(gcRaw) ? gcRaw : '';
+
+// Preload the two faces visible above the fold.
+const preload = ['/fonts/bebas-neue-latin-400-normal.woff2', '/fonts/inter-latin-400-normal.woff2'];
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0B1020" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Harrison Parker" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+    {personLd && <script type="application/ld+json" set:html={personLd} />}
+    {preload.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <ChalkFilters />
+    <svg class="era-dust" aria-hidden="true" focusable="false"><rect width="100%" height="100%" filter="url(#dust)" /></svg>
+    <header class="site-header wrap">
+      <a class="monogram" href="/#top" aria-label="Harrison Parker, back to top">HP</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/#work">Work</a></li>
+          <li><a href="/#before">Before the agents</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+    {showPill && <EraPill initial={initialEra} />}
+    <main id="main">
+      <slot />
+    </main>
+    <script>
+      import { initEra } from '../scripts/era';
+      initEra();
+    </script>
+    {goatcounter && (
+      <script is:inline async data-goatcounter={`https://${goatcounter}.goatcounter.com/count`} src="https://gc.zgo.at/count.js"></script>
+    )}
+  </body>
+</html>
+
+<style>
+  .site-header {
+    padding-block: var(--header-pad-y);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+  }
+  .monogram {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-min);
+    min-width: var(--touch-min);
+    font-family: var(--font-display);
+    font-size: var(--text-monogram);
+    letter-spacing: var(--tracking-monogram);
+    color: var(--now-text);
+    text-decoration: none;
+  }
+  .monogram:hover { color: var(--now-accent-hover); }
+  nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-6);
+    font-size: var(--text-sm);
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-min);
+    min-width: var(--touch-min);
+    color: var(--now-nav);
+    text-decoration: none;
+  }
+  nav a:hover { color: var(--now-accent-hover); }
+</style>

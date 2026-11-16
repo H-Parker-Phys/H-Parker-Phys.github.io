@@ -1,0 +1,26 @@
+---
+// A page section in one era's style. Sets data-era (read by global.css for
+// colours and by src/scripts/era.ts for the pill) and, for the board, adds
+// the chalk-dust layer.
+import type { HTMLAttributes } from 'astro/types';
+import type { Era } from './eras';
+
+interface Props extends HTMLAttributes<'section'> {
+  era: Era;
+  dust?: boolean;
+}
+const { era, dust = era === 'board', class: className, ...rest } = Astro.props;
+---
+<section data-era={era} class:list={['era-section', `era-${era}`, className]} {...rest}>
+  {dust && (
+    <svg class="board-dust" aria-hidden="true" focusable="false">
+      <rect width="100%" height="100%" filter="url(#dust)" />
+    </svg>
+  )}
+  <div class="era-inner"><slot /></div>
+</section>
+
+<style>
+  .era-section { position: relative; }
+  .era-inner { position: relative; }
+</style>

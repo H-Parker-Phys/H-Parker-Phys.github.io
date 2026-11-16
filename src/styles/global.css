@@ -1,0 +1,305 @@
+/* Global base styles and shared era classes. Values come from tokens.css only. */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  background: var(--now-bg);
+}
+
+body {
+  margin: 0;
+  min-width: 0;
+  overflow-x: hidden; /* no horizontal page scroll at 360 px */
+  background: var(--now-bg);
+  color: var(--now-text);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+}
+
+img, svg, canvas, video { display: block; max-width: 100%; }
+input, textarea, select, button { font: inherit; color: inherit; }
+
+h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+
+a { color: var(--accent); }
+a:hover { color: var(--accent-hover); }
+
+/* Focus ring in each era's accent */
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus, var(--now-accent));
+  outline-offset: var(--focus-offset);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  left: var(--gutter);
+  top: calc(-1 * var(--space-11));
+  z-index: calc(var(--z-pill) + 1);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--now-surface-2);
+  color: var(--now-chip-text);
+}
+.skip-link:focus { top: var(--space-4); }
+
+.wrap {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* ── Era semantics ────────────────────────────────────────────────────
+ * EraSection sets data-era="now" | "border" | "board". Components use the
+ * semantic properties below rather than era colours directly. */
+[data-era='now'],
+:root {
+  --fg: var(--now-text);
+  --fg-2: var(--now-text-2);
+  --fg-muted: var(--now-muted);
+  --accent: var(--now-accent);
+  --accent-hover: var(--now-accent-hover);
+  --focus: var(--now-accent);
+  --surface: var(--now-surface);
+  --surface-2: var(--now-surface-2);
+}
+
+[data-era='now'] {
+  --era-local: 0;
+  background: transparent; /* the body colour shows through, see era blend */
+  color: var(--fg);
+}
+
+[data-era='border'] {
+  --era-local: 0.5;
+  --era-mix: var(--era);
+  /* Accent shifts from cyan towards chalk yellow as --era rises. */
+  --accent: color-mix(in srgb, var(--now-accent), var(--chalk-yellow) calc(var(--era-mix) * 100%));
+  position: relative;
+  background: var(--border-gradient);
+  color: var(--now-text);
+}
+
+/* ── Era blend ────────────────────────────────────────────────────────
+ * With motion allowed, era.ts adds .era-live to <html> and drives --era
+ * (0 → 1) across the border section:
+ *  - the page background mixes from navy towards the board colour, and the
+ *    border section fades from transparent into the board on top of it;
+ *  - a fixed chalk-dust layer fades in (the board sections then drop their
+ *    own static dust);
+ *  - the border section's accent and the era pill shift towards chalk.
+ * Without it (reduced motion or no JS) every section keeps a fixed, stepped
+ * style and nothing changes with scroll. */
+.era-live body {
+  background: color-mix(in srgb, var(--now-bg), var(--board-bg) calc(var(--era) * 100%));
+}
+.era-live [data-era='border'] {
+  background: linear-gradient(180deg, transparent 0%, var(--board-bg) 100%);
+}
+.era-dust {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-dust);
+  opacity: 0;
+  pointer-events: none;
+}
+.era-live .era-dust { opacity: calc(var(--era) * var(--dust-opacity)); }
+.era-live .board-dust { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-era='border'] { --era-mix: 0.5; }
+}
+
+[data-era='board'],
+.board {
+  --era-local: 1;
+  --fg: var(--chalk);
+  --fg-2: var(--chalk-2);
+  --fg-muted: var(--chalk-muted);
+  --accent: var(--chalk-yellow);
+  --accent-hover: var(--chalk);
+  --focus: var(--chalk-yellow);
+  --surface: var(--board-canvas);
+  position: relative;
+  background: var(--board-bg);
+  color: var(--fg);
+}
+
+/* ── Shared type styles ───────────────────────────────────────────── */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--now-accent);
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+}
+
+.board-heading {
+  font-family: var(--font-board);
+  font-weight: var(--weight-board);
+  line-height: 1.05;
+  color: var(--chalk);
+}
+
+.hand {
+  font-family: var(--font-hand);
+  font-weight: var(--weight-hand);
+  line-height: 1.25;
+}
+
+/* Chalk roughness: board headings and annotations only */
+.chalk { filter: var(--chalk-filter); }
+
+/* ── Shared components ────────────────────────────────────────────── */
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+}
+.chips li {
+  padding: var(--chip-pad);
+  border-radius: var(--radius-pill);
+  background: var(--now-surface-2);
+  color: var(--now-chip-text);
+}
+
+.card {
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--now-surface);
+  border: 1px solid var(--now-border);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--btn-pad-x);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--now-accent);
+  background: transparent;
+  color: var(--now-chip-text);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover { background: var(--now-surface-2); color: var(--now-chip-text); }
+
+.btn-chalk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--btn-pad-x);
+  border-radius: var(--radius-board);
+  border: 2px solid var(--chalk-line);
+  background: transparent;
+  color: var(--chalk);
+  font-family: var(--font-hand);
+  font-size: var(--text-hand-sm);
+  cursor: pointer;
+}
+
+.btn-chalk-primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--btn-primary-h);
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-board);
+  border: none;
+  background: var(--chalk-yellow);
+  color: var(--board-bg);
+  font-family: var(--font-board);
+  font-weight: var(--weight-board);
+  font-size: var(--text-hand-sm);
+  cursor: pointer;
+}
+
+input[type='range'] { width: 100%; accent-color: var(--accent); }
+
+/* Board dust: low-opacity noise layer. Decorative only. */
+.board-dust {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: var(--dust-opacity);
+  pointer-events: none;
+}
+
+/* Coffee ring: decorative sepia stain, aria-hidden in markup */
+.coffee-ring {
+  position: absolute;
+  width: var(--ring-size);
+  height: var(--ring-size);
+  border-radius: 50%;
+  border: 9px solid var(--coffee);
+  box-shadow: inset 0 0 18px var(--coffee-inner);
+  filter: blur(0.6px);
+  pointer-events: none;
+}
+
+/* ── Reduced motion: nothing animates on scroll ───────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Board toys (Ising, electrons on a disc) ──────────────────────── */
+.toy-controls { margin-top: 14px; display: flex; flex-direction: column; gap: var(--space-2); }
+.toy-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  font-family: var(--font-hand);
+  font-size: var(--text-hand);
+  color: var(--chalk);
+}
+.toy-readout { color: var(--chalk-yellow); font-variant-numeric: tabular-nums; }
+.toy input[type='range'] { display: block; min-height: var(--touch-min); margin: 0; }
+.toy-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.toy-buttons { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+
+/* No JS: the toys can't run, so hide their controls and show the <noscript> note. */
+html:not(.js) .toy-controls,
+html:not(.js) .q-stage { display: none; }
+.toy-noscript { margin-top: var(--space-3); font-family: var(--font-hand); font-size: var(--text-hand-sm); color: var(--chalk-muted); }

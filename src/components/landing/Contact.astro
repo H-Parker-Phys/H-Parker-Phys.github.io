@@ -1,0 +1,139 @@
+---
+// Contact form → Formspree. The form ID is a build-time env var
+// (PUBLIC_FORMSPREE_ID). No email address appears anywhere in the page:
+// submissions go to Formspree, which forwards them to the portfolio alias.
+// - With JS: fetch() with inline success / error states.
+// - Without JS: a plain POST to Formspree (its own thank-you page).
+// - ID unset (e.g. local builds): the form renders disabled, with a note.
+const raw = import.meta.env.PUBLIC_FORMSPREE_ID ?? '';
+const formId = /^[A-Za-z0-9]{4,32}$/.test(raw) ? raw : '';
+const action = formId ? `https://formspree.io/f/${formId}` : undefined;
+---
+<div class="contact">
+  <h2 class="chalk contact-title">Want the full story?</h2>
+  <p class="contact-lead">My CV is available on request. Leave a note and I'll send it over.</p>
+  <form
+    class="contact-form"
+    method="POST"
+    action={action}
+    data-contact-form
+    data-enabled={formId ? 'true' : 'false'}
+  >
+    <fieldset disabled={!formId}>
+      <legend class="visually-hidden">Request my CV</legend>
+      <div class="field">
+        <label for="cf-name">Name</label>
+        <input id="cf-name" type="text" name="name" autocomplete="name" required maxlength="120" />
+        <p class="field-error" id="cf-name-err" data-error-for="cf-name" hidden>Please tell me your name.</p>
+      </div>
+      <div class="field">
+        <label for="cf-email">Email</label>
+        <input id="cf-email" type="email" name="email" autocomplete="email" required maxlength="200" />
+        <p class="field-error" id="cf-email-err" data-error-for="cf-email" hidden>Please enter an email address I can reply to.</p>
+      </div>
+      <div class="field">
+        <label for="cf-message">What's the role?</label>
+        <textarea id="cf-message" name="message" rows="4" required maxlength="4000"></textarea>
+        <p class="field-error" id="cf-message-err" data-error-for="cf-message" hidden>A line about the role helps me send the right CV.</p>
+      </div>
+      <!-- Honeypot: humans never see or fill this; Formspree drops submissions that do. -->
+      <div class="hp-field" aria-hidden="true">
+        <label for="cf-gotcha">Leave this empty</label>
+        <input id="cf-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+      </div>
+      <input type="hidden" name="_subject" value="Portfolio: CV request" />
+      <button type="submit" class="btn-chalk-primary" data-submit>Request my CV</button>
+      <p class="contact-privacy">Your name, email and message come to me through Formspree, which stores them on its servers. I only use them to reply, and I'll delete them if you ask.</p>
+    </fieldset>
+    <p class="contact-status" role="status" aria-live="polite" data-status>
+      {formId ? '' : "The form isn't connected yet, so nothing can be sent from this build."}
+    </p>
+  </form>
+  <p class="contact-foot">© 2026 Harrison Parker · Bristol-based · Updated November 2026</p>
+</div>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form && form.dataset['enabled'] === 'true') {
+    const status = form.querySelector<HTMLElement>('[data-status]');
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]');
+    const fields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[required], textarea[required]'));
+
+    // JS validates and shows inline errors itself; without JS the browser's
+    // own validation runs (no novalidate in the markup).
+    form.noValidate = true;
+    // The error text is referenced by aria-describedby only while it's shown,
+    // so screen readers don't announce hidden errors.
+    const showError = (el: HTMLInputElement | HTMLTextAreaElement, on: boolean): void => {
+      const msg = form.querySelector<HTMLElement>(`[data-error-for="${el.id}"]`);
+      el.setAttribute('aria-invalid', on ? 'true' : 'false');
+      if (msg) msg.hidden = !on;
+      if (on && msg) el.setAttribute('aria-describedby', msg.id);
+      else el.removeAttribute('aria-describedby');
+    };
+    fields.forEach((el) => el.addEventListener('input', () => { if (el.getAttribute('aria-invalid') === 'true') showError(el, !el.checkValidity()); }));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const invalid = fields.filter((el) => { const bad = !el.value.trim() || !el.checkValidity(); showError(el, bad); return bad; });
+      if (invalid.length) {
+        invalid[0]?.focus();
+        if (status) status.textContent = 'Please fix the highlighted fields.';
+        return;
+      }
+      if (submit) { submit.disabled = true; submit.textContent = 'Sending…'; }
+      if (status) status.textContent = '';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        if (status) status.textContent = "Thanks, that's sent. I'll reply with my CV soon.";
+        if (submit) submit.textContent = 'Sent';
+      } catch {
+        if (status) status.textContent = "Sorry, that didn't send. Please try again in a moment.";
+        if (submit) { submit.disabled = false; submit.textContent = 'Request my CV'; }
+      }
+    });
+  }
+</script>
+
+<style>
+  .contact {
+    max-width: var(--content-narrow);
+    margin: 0 auto;
+    padding: var(--space-9) var(--gutter) 0;
+    border-top: 2px dashed var(--chalk-rule);
+  }
+  .contact-title {
+    margin-bottom: 6px;
+    font-family: var(--font-board);
+    font-weight: var(--weight-board);
+    font-size: var(--text-board-h2-sm);
+    line-height: 1.1;
+    color: var(--chalk);
+  }
+  .contact-lead { margin-bottom: var(--space-7); color: var(--chalk-2); }
+  fieldset { display: flex; flex-direction: column; gap: 18px; margin: 0; padding: 0; border: 0; min-width: 0; }
+  fieldset[disabled] { opacity: 0.6; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  label { font-family: var(--font-hand); font-size: var(--text-hand); color: var(--chalk); }
+  input, textarea {
+    min-height: var(--touch-min);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-board);
+    border: 2px solid var(--chalk-line-soft);
+    background: var(--board-input-bg);
+    color: var(--chalk);
+    font-family: var(--font-body);
+    font-size: 16px;
+  }
+  textarea { resize: vertical; }
+  [aria-invalid='true'] { border-color: var(--chalk-pink); }
+  .field-error { font-size: var(--text-xs); color: var(--chalk-pink); }
+  .hp-field { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  .btn-chalk-primary { align-self: flex-start; }
+  .btn-chalk-primary:disabled { cursor: not-allowed; }
+  .contact-privacy { margin-top: var(--space-3); max-width: 60ch; font-size: var(--text-xs); color: var(--chalk-2); }
+  .contact-status { min-height: 1.6em; margin-top: var(--space-3); font-size: var(--text-xs); color: var(--chalk-2); }
+  .contact-foot { margin-top: var(--space-8); font-size: var(--text-xs); color: var(--chalk-muted); }
+</style>

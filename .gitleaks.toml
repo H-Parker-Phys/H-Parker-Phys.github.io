@@ -1,0 +1,18 @@
+# gitleaks config: the default rule set, minus third-party and generated folders.
+# Local: npm run check:secrets (directory scan, works before the first commit).
+# CI: gitleaks-action scans the git history on every push.
+title = "portfolio site"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Third-party packages and build output"
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)dist/''',
+  '''(^|/)\.astro/''',
+  # Gitignored scratch (headless-Chrome test profiles hold Chrome's own Google API keys).
+  # `gitleaks dir` doesn't read .gitignore, so it's listed here.
+  '''(^|/)\.tmp/''',
+]

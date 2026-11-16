@@ -1,0 +1,86 @@
+---
+const steps = [
+  'A few meetings with the client to properly understand the problem and the value we want to deliver.',
+  'Roadmap, iterative planning and mock-ups. Thorough planning is what makes agents succeed.',
+  'Claude Code agents write and test the code.',
+  'CI/CD and Docker on every change.',
+  'Review, test and sanity-check the results with the people who will use them.',
+  'Ship, and track to-dos for the next loop in Linear / project-tracking notes.',
+];
+---
+<div class="wrap how">
+  <h2 class="how-title">How I build</h2>
+  <ol class="how-steps" data-how-steps>
+    {steps.map((s, i) => (
+      <li style={`--i: ${i}`}><span class="how-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{s}</li>
+    ))}
+  </ol>
+  <p class="how-foot">Most of what is on this page was built this way.</p>
+</div>
+
+<script>
+  // One-time staggered reveal of the six steps (the only scroll animation on
+  // the page). Steps are visible by default: they are hidden only when this
+  // script runs (html.js + data-reveal="pending"), motion is allowed, and the
+  // grid is still below the fold. A rect-based check backs up the observer so
+  // nothing can stay hidden.
+  const grid = document.querySelector<HTMLElement>('[data-how-steps]');
+  const motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (grid && motionOk && 'IntersectionObserver' in window && grid.getBoundingClientRect().top > window.innerHeight) {
+    grid.dataset['reveal'] = 'pending';
+    let io: IntersectionObserver | undefined;
+    let timer = 0;
+    const reveal = (): void => {
+      if (grid.dataset['reveal'] !== 'pending') return;
+      grid.dataset['reveal'] = 'in';
+      io?.disconnect();
+      window.clearInterval(timer);
+    };
+    io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) reveal();
+    }, { threshold: 0.15 });
+    io.observe(grid);
+    // Fallback: if the grid is on (or past) screen and still hidden, show it.
+    timer = window.setInterval(() => {
+      if (grid.getBoundingClientRect().top < window.innerHeight) reveal();
+    }, 1500);
+  }
+</script>
+
+<style>
+  .how { padding-block: var(--space-8); }
+  .how-title {
+    margin-bottom: 18px;
+    font-family: var(--font-mono);
+    font-weight: var(--weight-medium);
+    font-size: var(--text-eyebrow-lg);
+    letter-spacing: var(--tracking-eyebrow-lg);
+    text-transform: uppercase;
+    color: var(--now-accent);
+  }
+  .how-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .how-steps li { padding: var(--space-4); border-radius: var(--radius-card); background: var(--now-surface); }
+  .how-n { display: block; font-family: var(--font-mono); font-size: var(--text-eyebrow); color: var(--now-accent); }
+  /* Scroll reveal: hidden only while JS has marked the grid pending. */
+  :global(html.js) .how-steps[data-reveal='pending'] li { opacity: 0; transform: translateY(12px); }
+  :global(html.js) .how-steps[data-reveal='in'] li {
+    animation: how-in 400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+  @keyframes how-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .how-steps[data-reveal] li { opacity: 1; transform: none; animation: none; }
+  }
+  .how-foot { margin-top: var(--space-4); font-size: var(--text-xs); color: var(--now-muted); }
+</style>

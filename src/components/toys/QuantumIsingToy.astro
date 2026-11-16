@@ -1,0 +1,51 @@
+---
+// Quantum Ising world-line cluster toy (src/sims/ising-quantum.ts).
+// Stepper through one Swendsen–Wang cycle, plus Play. Starts paused under
+// reduced motion; does no work while off screen.
+const H0 = 0.8;
+---
+<div class="toy" data-qising>
+  <p class="q-stage chalk" aria-hidden="true"><span data-q-stage>1 · world-lines</span></p>
+  <canvas class="q-canvas" role="img" aria-label="World-lines of a quantum Ising chain in imaginary time."></canvas>
+  <p class="visually-hidden" aria-live="polite" data-q-status></p>
+  <noscript><p class="toy-noscript">Turn on JavaScript to run the Monte Carlo stepper.</p></noscript>
+  <div class="toy-controls">
+    <label for="q-h" class="toy-label">
+      <span>field h = <span data-q-h>{H0.toFixed(2)}</span> (J = 1)</span>
+      <span class="toy-readout">⟨|m|⟩ = <span data-q-m>—</span></span>
+    </label>
+    <input id="q-h" type="range" min="0.1" max="3" step="0.05" value={H0} aria-describedby="q-hc" />
+    <div class="toy-row">
+      <span id="q-hc" class="q-note">ordered below h ≈ J, disordered above</span>
+      <span class="toy-buttons">
+        <button type="button" class="btn-chalk" data-q-next>Next step</button>
+        <button type="button" class="btn-chalk" data-sim-toggle>Pause</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { mountQuantumIsing } from '../../sims/ising-quantum';
+  document.querySelectorAll<HTMLElement>('[data-qising]').forEach(mountQuantumIsing);
+</script>
+
+<style>
+  .q-stage {
+    margin-bottom: var(--space-2);
+    font-family: var(--font-hand);
+    font-weight: var(--weight-hand-bold);
+    font-size: var(--text-hand);
+    color: var(--chalk-yellow);
+    min-height: 1.3em;
+  }
+  .q-canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: var(--board-canvas);
+    border: 2px solid var(--chalk-line-soft);
+    border-radius: var(--radius-sm);
+  }
+  .q-note { font-family: var(--font-hand); font-size: var(--text-hand-sm); color: var(--chalk-pink); }
+</style>

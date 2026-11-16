@@ -1,0 +1,186 @@
+/*
+ * Design tokens. Every colour, font, size and spacing value used on the site
+ * lives here; components reference these custom properties only.
+ * Values from the approved mock-up (mockup/project/Main.dc.html) and the
+ * build spec's "Design system" table.
+ */
+:root {
+  /* ── Colour: now (built with agents) ─────────────────────────────── */
+  --now-bg: #0B1020;          /* modern page background */
+  --now-surface: #121A33;     /* cards, tiles */
+  --now-surface-2: #16213F;   /* chips, highlighted boxes */
+  --now-text: #E6EBF5;        /* body text */
+  --now-text-2: #C9D3E8;      /* secondary text */
+  --now-muted: #9FB0CF;       /* captions, meta */
+  --now-accent: #7FD3FF;      /* eyebrows, links, focus ring */
+  --now-warn: #FFB86B;        /* mock low-level warnings only */
+
+  /* now: supporting values taken from the mock-up */
+  --now-accent-hover: #B8E7FF;           /* link hover */
+  --now-chip-text: #CFE9FF;              /* chip / pill / button text */
+  --now-nav: #B7C2DA;                    /* header nav links, border label */
+  --now-hint: #8A9AB8;                   /* placeholder / mock-up notes */
+  --now-track: #24304F;                  /* meter track */
+  --now-border: rgba(127, 211, 255, 0.14);   /* card outline */
+  --now-border-strong: rgba(127, 211, 255, 0.35); /* era pill outline */
+  --now-border-dashed: rgba(127, 211, 255, 0.3);  /* empty card */
+  --now-pill-bg: rgba(11, 16, 32, 0.78);
+
+  /* ── Colour: board (by hand) ─────────────────────────────────────── */
+  --board-bg: #1E2B26;        /* blackboard background */
+  --board-canvas: #1A2622;    /* behind the Ising lattice */
+  --chalk: #EDEBE4;           /* chalk text and strokes */
+  --chalk-2: #E3E1D8;         /* board body text */
+  --chalk-muted: #C9CCC0;     /* board captions */
+  --chalk-yellow: #F2D675;    /* annotations, primary button */
+  --chalk-pink: #F2A7A7;      /* side notes (T_c label) */
+  --sepia: #C7A27A;           /* Da Vinci sketches, coffee ring */
+  /* extra chalk colours for the quantum toy's clusters (phase 3b) */
+  --chalk-blue: #9CC9E8;
+  --chalk-green: #A8D8A0;
+  --chalk-lilac: #C9B3E6;
+  --chalk-orange: #F2B880;
+  --figure-paper: #FFFFFF;    /* frame around original (white-background) figures */
+  --figure-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+
+  /* board: supporting values taken from the mock-up */
+  --chalk-line: rgba(237, 235, 228, 0.7);    /* chalk button outline */
+  --chalk-line-soft: rgba(237, 235, 228, 0.5); /* input outline */
+  --chalk-line-faint: rgba(237, 235, 228, 0.2); /* split-card outline */
+  --chalk-rule: rgba(237, 235, 228, 0.3);    /* dashed divider */
+  --board-input-bg: rgba(0, 0, 0, 0.15);
+  --coffee: rgba(140, 96, 52, 0.28);         /* coffee-ring stain */
+  --coffee-inner: rgba(140, 96, 52, 0.25);
+  --dust-opacity: 0.22;                      /* chalk-dust noise layer */
+
+  /* ── The border: gradient from now-bg into board-bg ──────────────── */
+  --border-stop-1: #121C2A;
+  --border-stop-2: #1A2724;
+  --border-gradient: linear-gradient(180deg, var(--now-bg) 0%, var(--border-stop-1) 40%, var(--border-stop-2) 75%, var(--board-bg) 100%);
+
+  /* ── Mock ops dashboard (a framed recreation; light "paper" theme) ── */
+  --dash-paper: #F4F5D7;
+  --dash-paper-warm: #EBECC7;
+  --dash-ink: #1B2340;
+  --dash-ink-muted: rgba(27, 35, 64, 0.93);
+  --dash-lime: #B9D756;
+  --dash-coral: #E07878;
+  --dash-sage: #B6DCB9;
+  --dash-teal: #7FBDC2;
+  --dash-rule: 2px solid var(--dash-ink);
+  --dash-rule-thin: 1px dashed var(--dash-ink);
+  --dash-radius: 8px;
+
+  /* ── Layout columns from the mock-up ─────────────────────────────── */
+  --col-text: 340px;
+  --col-visual: 440px;
+  --col-board-toy: 380px;
+  --toy-max: 460px;
+  --border-split-board: 300px;
+  --card-gap: var(--space-8);
+  --work-gap: var(--space-11);
+  --board-card-gap: 110px;
+
+  /* ── Placeholder / confirm markers ───────────────────────────────── */
+  --confirm-bg: rgba(255, 184, 107, 0.14);
+  --confirm-border: rgba(255, 184, 107, 0.6);
+  --confirm-text: var(--now-warn);
+  --confirm-board-bg: rgba(242, 167, 167, 0.14);
+  --confirm-board-text: var(--chalk-pink);
+
+  /* ── Era blend hook ──────────────────────────────────────────────────
+   * --era runs 0 → 1 with scroll position (set by src/scripts/era.ts).
+   * 0 = fully "now", 1 = fully "board". Stays 0 under reduced motion,
+   * where each section keeps its own era style instead. */
+  --era: 0;
+
+  /* ── Type ─────────────────────────────────────────────────────────── */
+  --font-display: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
+  --font-body: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --font-board: 'Cabin Sketch', 'Comic Sans MS', cursive;
+  --font-hand: Caveat, 'Bradley Hand', cursive;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-board: 700;
+  --weight-hand: 500;
+  --weight-hand-bold: 700;
+
+  --text-base: 17px;          /* body */
+  --text-lead: 20px;          /* hero line */
+  --text-sm: 15px;            /* nav, small body */
+  --text-xs: 14px;            /* captions, buttons */
+  --text-eyebrow: 12px;       /* mono eyebrows, chips, pill */
+  --text-eyebrow-lg: 13px;    /* hero eyebrow, section labels */
+  --text-h1: clamp(64px, 11vw, 136px);
+  --text-h2: 56px;            /* now section heading */
+  --text-h3: 40px;            /* now project title */
+  --text-h4: 22px;            /* side-project title */
+  --text-monogram: 30px;
+  --text-board-h2: clamp(48px, 7vw, 84px);
+  --text-board-h2-sm: 48px;  /* contact heading */
+  --text-board-h3: 42px;
+  --text-hand-lg: 30px;       /* formulas, border quote */
+  --text-hand: 24px;          /* labels, eyebrows on the board */
+  --text-hand-sm: 22px;       /* buttons, side notes */
+  --text-hand-subline: 28px; /* board subline */
+
+  --leading-body: 1.6;
+  --leading-tight: 1;
+  --leading-display: 0.9;
+  --tracking-display: 0.02em;
+  --tracking-monogram: 0.06em;
+  --tracking-eyebrow: 0.12em;
+  --tracking-eyebrow-lg: 0.14em;
+  --tracking-pill: 0.08em;
+  --tracking-label: 0.2em;
+
+  /* ── Space, layout, shape ─────────────────────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 40px;
+  --space-9: 56px;
+  --space-10: 64px;
+  --space-11: 96px;
+  --space-12: 120px;
+  --space-13: 140px;
+
+  /* component paddings and sizes from the mock-up */
+  --header-pad-y: 22px;
+  --pill-pad: 8px 14px;
+  --chip-pad: 6px 10px;
+  --btn-pad-x: 18px;
+  --btn-primary-h: 48px;
+  --label-gap: 18px;
+  --ring-size: 150px;
+  --swatch: 28px;
+
+  --content-max: 1120px;
+  --content-narrow: 720px;
+  --gutter: clamp(16px, 4vw, 40px);
+
+  --radius-sm: 4px;           /* lattice frame */
+  --radius-board: 6px;        /* chalk buttons and inputs */
+  --radius-md: 10px;          /* inner tiles */
+  --radius-card: 12px;
+  --radius-lg: 16px;          /* project cards */
+  --radius-pill: 999px;
+
+  --touch-min: 44px;          /* minimum touch target */
+  --focus-width: 2px;
+  --focus-offset: 3px;
+
+  /* ── Motifs ───────────────────────────────────────────────────────── */
+  --chalk-filter: url(#chalk-rough);
+  --pill-blur: 6px;
+  --z-pill: 10;
+  --pill-top: 16px;
+  --z-dust: 5;
+}

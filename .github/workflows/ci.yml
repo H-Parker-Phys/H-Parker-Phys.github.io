@@ -1,0 +1,96 @@
+# CI: type check, build, gitleaks, banned-words grep, image-metadata check and
+# commit-email check. Deploy (deploy.yml) only runs after this passes on main.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  checks:
+    name: Type check, build and content checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install exiftool and ffmpeg (image cross-check, video tag check)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libimage-exiftool-perl ffmpeg
+
+      - name: Type check
+        run: npx astro check
+
+      - name: Build
+        run: npm run build
+
+      - name: Internal link check (built site; external links skipped so it can't flake)
+        run: npx -y linkinator@8.1.0 dist --recurse --skip "^https?://(?!localhost|127\.0\.0\.1)"
+
+      - name: Banned-words grep (list from the BANNED_WORDS secret)
+        env:
+          BANNED_WORDS: ${{ secrets.BANNED_WORDS }}
+        run: |
+          if [ -z "$BANNED_WORDS" ]; then
+            echo "::error::The BANNED_WORDS Actions secret is not set; refusing to pass."
+            exit 1
+          fi
+          list="$RUNNER_TEMP/banned-words.txt"
+          printf '%s\n' "$BANNED_WORDS" > "$list"
+          set +e
+          BANNED_WORDS_FILE="$list" bash scripts/check-banned-words.sh dist
+          status=$?
+          rm -f "$list"
+          exit $status
+
+      - name: Image- and video-metadata check (GPS / camera EXIF, video tags)
+        run: node scripts/check-image-metadata.mjs dist
+
+      - name: Commit-email check (pushed range)
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          zero=0000000000000000000000000000000000000000
+          if [ "$EVENT" = "pull_request" ]; then
+            range="$PR_BASE..$PR_HEAD"
+          elif [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "$zero" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..$SHA"
+          else
+            range="$SHA"   # new branch, first push or manual run: whole history
+          fi
+          bash scripts/check-commit-emails.sh "$range"
+
+  gitleaks:
+    name: Secrets scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
