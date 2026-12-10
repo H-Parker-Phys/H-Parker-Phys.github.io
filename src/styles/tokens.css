@@ -58,19 +58,6 @@
   --border-stop-2: #1A2724;
   --border-gradient: linear-gradient(180deg, var(--now-bg) 0%, var(--border-stop-1) 40%, var(--border-stop-2) 75%, var(--board-bg) 100%);
 
-  /* ── Mock ops dashboard (a framed recreation; light "paper" theme) ── */
-  --dash-paper: #F4F5D7;
-  --dash-paper-warm: #EBECC7;
-  --dash-ink: #1B2340;
-  --dash-ink-muted: rgba(27, 35, 64, 0.93);
-  --dash-lime: #B9D756;
-  --dash-coral: #E07878;
-  --dash-sage: #B6DCB9;
-  --dash-teal: #7FBDC2;
-  --dash-rule: 2px solid var(--dash-ink);
-  --dash-rule-thin: 1px dashed var(--dash-ink);
-  --dash-radius: 8px;
-
   /* ── Layout columns from the mock-up ─────────────────────────────── */
   --col-text: 340px;
   --col-visual: 440px;

@@ -1,0 +1,45 @@
+---
+// Real screenshots of a project, captured from its demo mode (fictional data,
+// venue name and logo removed). One or more images stacked, one caption.
+interface Shot {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+interface Props {
+  shots: Shot[];
+  caption: string;
+}
+const { shots, caption } = Astro.props;
+---
+<figure class="shots">
+  {shots.map((s) => (
+    <img
+      class="shot"
+      src={s.src}
+      alt={s.alt}
+      width={s.width}
+      height={s.height}
+      loading="lazy"
+      decoding="async"
+    />
+  ))}
+  <figcaption class="shots-caption">{caption}</figcaption>
+</figure>
+
+<style>
+  .shots { margin: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+  .shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--now-border);
+  }
+  .shots-caption {
+    font-family: var(--font-mono);
+    font-size: var(--text-eyebrow);
+    color: var(--now-muted);
+  }
+</style>

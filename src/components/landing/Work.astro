@@ -1,6 +1,6 @@
 ---
 import ProjectCard from '../ProjectCard.astro';
-import OpsDashboardMock from '../work/OpsDashboardMock.astro';
+import Screenshots from '../work/Screenshots.astro';
 import HomeLabDiagram from '../work/HomeLabDiagram.astro';
 import LoopVideo from '../LoopVideo.astro';
 
@@ -11,21 +11,63 @@ const bridgeFlow = String.raw`Claude Code ──Anthropic Messages──▶ brid
   <h2 class="work-title">Selected work</h2>
 
   <ProjectCard
-    eyebrow="Operations · 2025–26"
-    title="Leisure venue ops dashboard"
-    chips={['Python / Flask', 'Vanilla JS', 'SQLite', 'Docker Compose', 'Raspberry Pi', 'Booking-platform API']}
+    eyebrow="Operations · AI customer support · 2025–26"
+    title="Leisure venue ops platform and AI customer support"
+    chips={['Python / Flask', 'React + TypeScript', 'Claude API', 'Gmail API', 'Docker', 'Cloudflare', 'Hetzner', 'SQLite', 'GitHub Actions']}
   >
-    <p>Staff were radioing reception for booking numbers and walking out to check the tanks by hand. I proposed a live operations dashboard and built it: bookings, temperatures, solar and battery, and live lightning alerts on one screen, on the reception tablet and a wall TV.</p>
-    <p>A seven-service Docker Compose stack on a Raspberry Pi: Flask services behind nginx, Watchtower for automatic updates, and a framework-free vanilla-JS front end. One service polls the booking-platform API every few minutes, three wireless temperature sensors, a weather station with a forecast fallback and the solar inverter, and caches it all in SQLite.</p>
-    <p>Used daily by around ten staff. It removed the manual tank checks and the constant radio queries.</p>
-    <OpsDashboardMock slot="visual" />
+    <p>I built the venue a live operations dashboard. It has grown into its full operations platform, with an AI customer support tool at its centre.</p>
+    <p><strong>AI support that learns.</strong> Customer emails land in a tagged queue. Claude drafts each reply from the website, the cancellation policy and the customer's live bookings; a person always presses Send. When staff correct a draft, Claude turns it into a rule or stock answer that, once approved, shapes every future draft.</p>
+    <p><strong>Private by design (GDPR).</strong> Emails are only held in memory while a reply is drafted, never in the database, files or logs. Anything kept for learning is stripped of names, emails, phone numbers and booking refs first.</p>
+    <p><strong>Cloud hosted.</strong> Moved from a Raspberry Pi to a cloud server: Flask services and a React front end in Docker, behind Cloudflare with Google sign-in, about 2,700 tests in CI.</p>
+    <p>It also runs shifts, bookings, weather, solar and tank levels, lightning alerts, weather-cancellation messaging, reporting and the site's signage. Used daily across the venue.</p>
+    <Screenshots
+      slot="visual"
+      shots={[
+        {
+          src: '/images/venue-ops.webp',
+          width: 1600,
+          height: 1112,
+          alt: "The ops platform's Operations screen: a navy sidebar of sections, a notices board with urgent, info and birthday notices, and today's open-swim and paddleboard sessions with checked-in and booked counts by hour.",
+        },
+        {
+          src: '/images/venue-support.webp',
+          width: 1600,
+          height: 1112,
+          alt: 'The Customer support inbox: a tagged queue of customer emails on the left, an open email asking whether the sauna is open on Sundays with a drafted reply below it, and the customer\'s bookings on the right.',
+        },
+      ]}
+      caption="Demo mode · fictional data · venue name removed"
+    />
+  </ProjectCard>
+
+  <ProjectCard
+    eyebrow="Signage · Raspberry Pi · 2026"
+    title="Custom digital signage"
+    chips={['Python', 'React + TypeScript', 'Flask', 'ffmpeg', 'Raspberry Pi', 'Cloudflare Access']}
+    reverse
+  >
+    <p>I replaced the venue's off-the-shelf signage with my own system, built into the ops platform.</p>
+    <p><strong>Run from the dashboard.</strong> Staff upload media, build playlists and schedules, and set TV on/off hours. Each screen pulls its own playlist.</p>
+    <p><strong>Self-managing players.</strong> Each Raspberry Pi runs my Python agent and React kiosk page. Updates roll out in stages and roll back on failure; screens report health every 30 seconds, can be rebooted or updated remotely, and alert staff if they go offline.</p>
+    <p><strong>Secure.</strong> Outbound-only connections, Cloudflare Access and a revocable token per screen.</p>
+    <Screenshots
+      slot="visual"
+      shots={[
+        {
+          src: '/images/venue-signage.webp',
+          width: 1600,
+          height: 1112,
+          alt: 'The Signage tab: online, offline, screen-count and fleet-uptime tiles, a staged-rollout bar with latest and stable versions and canary health, and a preview card for each screen showing what it is playing, its health and its default playlist.',
+        },
+      ]}
+      caption="Demo mode · fictional data · venue name removed"
+    />
   </ProjectCard>
 
   <ProjectCard
     eyebrow="Prototype · July 2026"
     title="Lineup"
     chips={['TypeScript', 'Three.js WebGPU', 'Open-Meteo', 'Vitest']}
-    reverse
   >
     <p>Type a coastal town and see its surf live in 3D. The coastline comes from real elevation data; swell, wind, tide and cloud come from today's forecast; the sun and moon sit where they really are. A slider scrubs 48 hours either way through the forecast.</p>
     <p>A directional wave spectrum is sampled into Gerstner wave trains on the GPU, with linear shoaling, refraction and a depth-limited breaker band near the shore. The surf-zone depth is a synthetic beach profile, and the app says so.</p>
@@ -48,6 +90,7 @@ const bridgeFlow = String.raw`Claude Code ──Anthropic Messages──▶ brid
     eyebrow="Infrastructure · 2026–"
     title="Home lab"
     chips={['Proxmox', 'TrueNAS', 'Docker', 'UniFi', 'Checkmk', 'Hermes Agent', 'Claude API']}
+    reverse
   >
     <p>A three-node Proxmox cluster, TrueNAS for backups and Docker apps, and a UniFi network with the smart-home devices on their own segment. Monitoring is Checkmk, configured as code.</p>
     <p>A self-hosted Hermes agent running on the Claude API acts as the house IT department. It watches the monitoring, triages alerts, runs scheduled maintenance, and asks before anything risky. Network changes stay with a person: the agent writes the steps.</p>

@@ -32,7 +32,9 @@ export function initEra(): void {
     let era: Era = isEra(sections[0]?.dataset['era']) ? (sections[0]?.dataset['era'] as Era) : 'now';
     for (const el of sections) {
       const e = el.dataset['era'];
-      if (isEra(e) && el.getBoundingClientRect().top < line) era = e;
+      // The border is a content-free transition now: the pill keeps the
+      // previous label until the board starts.
+      if (isEra(e) && e !== 'border' && el.getBoundingClientRect().top < line) era = e;
     }
     if (era !== current) {
       current = era;
